@@ -4,49 +4,22 @@
  */
 
 // 1. CONFIGURACIÓN DEL RSVP
-// Sustituye esta URL por la que obtuviste al desplegar tu Google Apps Script
-const SCRIPT_URL = 'URL_DE_TU_SCRIPT_AQUI';
-
-const rsvpForm = document.getElementById('rsvp-form');
-const submitBtn = document.getElementById('submit-btn');
-const mensajeExito = document.getElementById('mensaje-exito');
-
-if (rsvpForm) {
-    rsvpForm.addEventListener('submit', e => {
-        e.preventDefault();
-        
-        // Bloqueo visual del botón para evitar múltiples clics
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Enviando...';
-
-        const formData = {
-            nombre: document.getElementById('nombre').value,
-            invitados: document.getElementById('invitados').value
-        };
-
-        // Envío de datos a Google Sheets
-        fetch(SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors', // Importante para evitar problemas de CORS con Google Scripts
-            cache: 'no-cache',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        })
-        .then(() => {
-            // Manejo de éxito
-            rsvpForm.style.display = 'none';
-            mensajeExito.style.display = 'block';
-            console.log('Datos enviados correctamente');
-        })
-        .catch(error => {
-            // Manejo de error
-            console.error('Error al enviar:', error);
-            submitBtn.disabled = false;
-            submitBtn.innerText = 'Error: Reintentar';
-        });
-    });
+function doPost(e) {
+  // Sustituye con tu ID real entre las comillas
+  var ss = SpreadsheetApp.openById("1pjqr4Dm-eINsHmz_6i3H5QnyraQ0gvRX"); 
+  var sheet = ss.getSheetByName("RSPV"); // Nombre exacto de la pestaña abajo
+  
+  var data = JSON.parse(e.postData.contents);
+  
+  sheet.appendRow([
+    data.nombre,
+    data.invitados,
+    new Date()
+  ]);
+  
+  return ContentService.createTextOutput(JSON.stringify({ "result": "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
-
 // 2. LÓGICA DEL COUNTDOWN (Opcional pero recomendado)
 // Configura la fecha: 28 de marzo de 2026 a las 16:00
 const weddingDate = new Date('March 28, 2026 16:00:00').getTime();
